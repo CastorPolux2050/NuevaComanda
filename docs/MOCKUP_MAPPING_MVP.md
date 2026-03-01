@@ -36,10 +36,11 @@ Traducir pantallas de diseño a requerimientos técnicos implementables en backe
 ## 4) Qué queda fuera del MVP v0.1
 
 - Login social de cliente
-- Pagos (efectivo/tarjetas)
-- Dividir cuenta
+- Pagos productivos (efectivo/tarjetas)
 - Favoritos, promociones, perfil
-- Calificación/comentarios
+
+> **NOTA (2026-02-28)**: Division de cuenta (billing) y calificacion/comentarios (feedback)
+> ya estan implementados en el backend. Ver Swagger en `/docs`.
 
 ## 5) Impacto en backend
 

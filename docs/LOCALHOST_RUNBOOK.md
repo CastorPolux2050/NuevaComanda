@@ -1,75 +1,105 @@
 # COMANDA - Runbook Localhost (Windows)
 
 Este flujo levanta:
-- backend: `http://localhost:8000`
-- front cliente: `http://localhost:5173`
-- front staff: `http://localhost:5174`
+- PostgreSQL: `localhost:5432`
+- Backend: `http://localhost:8000`
+- Front staff: `http://localhost:3000`
+- Front cliente: `http://localhost:3001`
 
-## 1) Abrir 3 terminales PowerShell
+## Prerequisitos
 
-Prerequisito:
-- Python **3.11 / 3.12 / 3.13** con `pip` funcionando (`python -m pip --version`)
-- No usar Python 3.14 con los pins actuales del backend
+- Python 3.11 o 3.12 con `pip` (`python -m pip --version`)
+- Node.js 18+ con `npm`
+- PostgreSQL 16 (via Docker o instalacion local)
 
-Atajo (abre 3 ventanas y lanza todo):
+## 1) Base de datos
+
+**Con Docker:**
 ```powershell
-cd C:\Users\agust\OneDrive\Desktop\COMANDA
-powershell -ExecutionPolicy Bypass -File .\scripts\run_all_local.ps1
+cd C:\Users\santi\Desktop\Comanda\NuevaComanda
+docker compose up -d postgres
 ```
 
-### Terminal 1 - Backend
-```powershell
-cd C:\Users\agust\OneDrive\Desktop\COMANDA
-powershell -ExecutionPolicy Bypass -File .\scripts\run_backend_local.ps1
+**Sin Docker (PostgreSQL local):**
+```sql
+-- Desde psql o pgAdmin
+CREATE USER comanda WITH PASSWORD 'comanda';
+CREATE DATABASE comanda_dev OWNER comanda;
 ```
 
-### Terminal 2 - Front Cliente
+## 2) Backend
+
 ```powershell
-cd C:\Users\agust\OneDrive\Desktop\COMANDA
-powershell -ExecutionPolicy Bypass -File .\scripts\run_front_client_local.ps1
+cd C:\Users\santi\Desktop\Comanda\NuevaComanda\backend
+
+# Primera vez: crear venv e instalar
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+
+# Aplicar schema (Alembic)
+alembic upgrade head
+
+# Seed (idempotente)
+python -m scripts.seed_db
+
+# Arrancar
+uvicorn app.main:app --reload --port 8000
 ```
 
-### Terminal 3 - Front Staff
+## 3) Front Staff
+
 ```powershell
-cd C:\Users\agust\OneDrive\Desktop\COMANDA
-powershell -ExecutionPolicy Bypass -File .\scripts\run_front_staff_local.ps1
+cd C:\Users\santi\Desktop\Comanda\NuevaComanda\front-staff
+npm install
+npm run dev
+# -> http://localhost:3000
 ```
 
-## 2) Verificaciones rápidas
+## 4) Front Cliente
 
-- Health backend:
-  - `http://localhost:8000/health`
-- Front cliente:
-  - `http://localhost:5173`
-- Front staff:
-  - `http://localhost:5174`
+```powershell
+cd C:\Users\santi\Desktop\Comanda\NuevaComanda\front-client
+npm install
+npm run dev -- -p 3001
+# -> http://localhost:3001
+```
 
-## 3) Login staff para probar
+## 5) Verificaciones rapidas
+
+- Health backend: http://localhost:8000/health
+- Swagger UI: http://localhost:8000/docs
+- Front staff: http://localhost:3000
+- Front cliente: http://localhost:3001
+
+## 6) Login staff para probar
 
 Usuarios seed (`store_id=1`, PIN `1234`):
-- `admin`
-- `kitchen`
-- `bar`
-- `waiter`
 
-## 4) Test manual del flujo MVP
+| Username | Sector |
+|----------|--------|
+| `admin` | ADMIN |
+| `cocina1` | KITCHEN |
+| `bar1` | BAR |
+| `mozo1` | WAITER |
 
-1. Abrir cliente (`:5173`) y verificar que cargue menú.
-2. Crear un pedido (por ahora desde API/Postman también sirve):
-   - `POST http://localhost:8000/orders`
-3. Abrir staff (`:5174`) con `admin`.
-4. Ver pedido y mover estados por sector:
-   - `RECEIVED -> IN_PROGRESS -> DONE -> DELIVERED`
-5. Consultar tracking:
-   - `GET http://localhost:8000/orders/{order_id}`
+## 7) Test manual del flujo MVP
 
-## 5) Problemas conocidos
+1. Abrir staff (`:3000`) y logear como `admin`.
+2. Abrir cliente (`:3001`) y verificar que cargue menu.
+3. Crear pedido desde cliente o via API:
+   ```bash
+   curl -X POST http://localhost:8000/orders \
+     -H "Content-Type: application/json" \
+     -d '{"tenant_id":1,"store_id":1,"table_code":"1","guest_count":2,"items":[{"product_id":1,"qty":2}]}'
+   ```
+4. En staff, ver pedido y mover estados por sector:
+   `RECEIVED -> IN_PROGRESS -> DONE -> DELIVERED`
+5. En cliente, ver tracking actualizado via SSE.
 
-- Si `npm` falla por policy de PowerShell, usar siempre `npm.cmd` (ya está en scripts).
-- Si `python` de WindowsApps falla, usar un Python real (no alias de Store).
-- `npm run dev` no se ejecuta en `comanda-backend` (no tiene `package.json`).
-  - Cliente: correr en `comanda-front-client`
-  - Staff: correr en `comanda-front-staff`
-- Si aparece error de `pip` ausente:
-  - reinstalar Python con opción `pip` habilitada
-  - verificar con `python -m pip --version`
+## 8) Problemas conocidos
+
+- **passlib + bcrypt**: Si da error de bcrypt, instalar `pip install "bcrypt<4.1"`.
+- **PowerShell policy**: Si `npm` falla, usar `npm.cmd` o `Set-ExecutionPolicy RemoteSigned -Scope CurrentUser`.
+- **Python de Microsoft Store**: No funciona bien. Usar Python instalado desde python.org.
+- **Puertos ocupados**: Si 8000 o 3000 estan en uso, cambiar con `--port XXXX`.

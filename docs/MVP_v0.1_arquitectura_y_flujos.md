@@ -26,10 +26,11 @@ Decision MVP:
 
 ## 3) Stack tecnico
 
-- Backend: `FastAPI`, `SQLAlchemy`, `Alembic`, `Pydantic`
-- DB inicial: `SQLite` (WAL enabled)
-- Cliente: `React` en `Vercel` (mobile-first)
-- Staff: `React` en `Vercel` (desktop-first, responsive)
+- Backend: `FastAPI`, `SQLAlchemy`, `Alembic`, `pydantic-settings`
+- DB: `PostgreSQL 16` (via Docker o local)
+- Cliente: `Next.js` (mobile-first)
+- Staff: `Next.js` (desktop-first, responsive)
+- Realtime: Server-Sent Events (SSE)
 - Backend deploy target: `Railway`
 
 ## 4) Modelo multi-local desde dia 1
@@ -347,11 +348,12 @@ Nota:
 
 - Sin `CANCELLED`
 - Sin takeaway
-- Sin pagos
 - Sin POS
-- Sin websocket (polling cada 5-10s)
+- Realtime via SSE (no WebSocket)
 - Solo un usuario base por sector por local
 - Registro de auditoria obligatorio en cada cambio de estado
+- Division de cuenta en partes iguales (billing) — ya implementado
+- Feedback de sesion de mesa (rating 1-5 + comentario) — ya implementado
 
 ## 11) Seed minimo requerido
 

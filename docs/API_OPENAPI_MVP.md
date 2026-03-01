@@ -1,9 +1,15 @@
 # COMANDA - API Contract MVP v0.1
 
-Fecha: 2026-02-16
-Estado: activo
+Fecha: 2026-02-16 (actualizado 2026-02-28)
+Estado: parcialmente desactualizado — **usar Swagger como fuente de verdad**
 Base URL (dev): `http://localhost:8000`
+Swagger UI: `http://localhost:8000/docs`
 Formato: `application/json`
+
+> **NOTA**: Este documento fue escrito para el MVP inicial y no refleja todos los endpoints actuales.
+> La API real tiene 31 endpoints documentados con summary y description en Swagger.
+> Endpoints no documentados aqui: table-session (5), billing (4), feedback, SSE streams (6), admin order detail, menu images.
+> Para contratos actualizados, consultar Swagger UI o el OpenAPI JSON en `/openapi.json`.
 
 ## 1) Convenciones generales
 
@@ -527,10 +533,10 @@ Incluido en MVP:
 - pedido con carrito
 - tracking por estados
 - numero de ticket (`ticket_number`)
+- division de cuenta en partes iguales (billing)
+- calificacion y comentarios (feedback de sesion)
 
-Fuera de MVP actual (no implementar en backend v0.1):
+Fuera de MVP actual:
 - login social cliente (Google/Facebook)
-- pagos (efectivo/tarjetas)
-- dividir cuenta
+- pagos productivos (efectivo/tarjetas)
 - favoritos/promociones/perfil
-- calificacion y comentarios

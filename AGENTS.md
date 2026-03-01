@@ -95,9 +95,8 @@ Responsabilidades:
 
 Archivos foco:
 - `backend/app/db/models/entities.py`
-- `backend/scripts/`
-- `docs/DB_SCHEMA_SQLITE.sql`
-- `docs/DB_SEED_MIN.sql`
+- `backend/alembic/versions/` — migraciones Alembic
+- `backend/scripts/seed_db.py` — seed idempotente ORM
 
 Definition of Done:
 - Entorno limpio levanta con datos minimos listos para demo.
@@ -167,8 +166,8 @@ Proximo paso:
 
 - Flujo completo corre en local:
   - Backend: `http://localhost:8000`
-  - Cliente: `http://localhost:5173`
-  - Staff: `http://localhost:5174`
+  - Staff: `http://localhost:3000`
+  - Cliente: `http://localhost:3001`
 - Se puede demostrar en menos de 5 minutos.
 - Sin errores bloqueantes en consola/API durante la demo.
 
