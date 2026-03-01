@@ -10,9 +10,6 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 
 def verify_pin(plain_pin: str, pin_hash: str) -> bool:
-    # Seed placeholder for quick MVP bootstrap.
-    if pin_hash.startswith("CHANGE_ME_HASH_"):
-        return plain_pin == "1234"
     return pwd_context.verify(plain_pin, pin_hash)
 
 

@@ -63,7 +63,12 @@ def _board_filter_for_sector(sector: str):
     raise HTTPException(status_code=422, detail=f"Unsupported sector filter: {sector}")
 
 
-@router.get("/items/board", response_model=StaffBoardItemsResponse)
+@router.get(
+    "/items/board",
+    response_model=StaffBoardItemsResponse,
+    summary="Tablero de items por sector",
+    description="Items pendientes filtrados por sector (KITCHEN, BAR, WAITER, ADMIN). Cada sector ve solo lo que le corresponde.",
+)
 def list_staff_items_board(
     store_id: int,
     sector: str,
@@ -109,7 +114,12 @@ def list_staff_items_board(
     )
 
 
-@router.get("/orders/{order_id}/items", response_model=AdminOrderItemsDetailResponse)
+@router.get(
+    "/orders/{order_id}/items",
+    response_model=AdminOrderItemsDetailResponse,
+    summary="Detalle de items de una orden (staff)",
+    description="Vista de staff: items, eventos de estado, demoras y division de cuenta de una orden.",
+)
 def get_staff_order_items_detail(
     order_id: int,
     db: Session = Depends(get_db),
@@ -193,7 +203,12 @@ def get_staff_order_items_detail(
     )
 
 
-@router.get("/feedback/summary", response_model=FeedbackSummaryResponse)
+@router.get(
+    "/feedback/summary",
+    response_model=FeedbackSummaryResponse,
+    summary="Resumen de feedback (admin)",
+    description="Promedio, distribucion por estrellas y ultimos comentarios de las sesiones de mesa. Solo ADMIN.",
+)
 def get_feedback_summary(
     store_id: int,
     limit: int = 20,
@@ -257,7 +272,12 @@ def get_feedback_summary(
     )
 
 
-@router.patch("/items/{item_id}/status", response_model=ChangeItemStatusResponse)
+@router.patch(
+    "/items/{item_id}/status",
+    response_model=ChangeItemStatusResponse,
+    summary="Cambiar estado de un item",
+    description="Transiciona el estado de un item (RECEIVED->IN_PROGRESS->DONE->DELIVERED). Publica evento SSE.",
+)
 def patch_item_status(
     item_id: int,
     payload: ChangeItemStatusRequest,
@@ -318,7 +338,12 @@ def patch_item_status(
     )
 
 
-@router.post("/tables/{table_code}/close-session", response_model=CloseTableSessionResponse)
+@router.post(
+    "/tables/{table_code}/close-session",
+    response_model=CloseTableSessionResponse,
+    summary="Cerrar sesion de mesa",
+    description="Cierra la sesion activa de una mesa. Requiere que todas las ordenes esten DELIVERED y no haya pagos pendientes. Solo ADMIN.",
+)
 def close_table_session(
     table_code: str,
     db: Session = Depends(get_db),

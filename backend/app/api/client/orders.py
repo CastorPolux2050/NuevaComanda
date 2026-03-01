@@ -21,7 +21,13 @@ from app.services.ticket_generator import next_ticket_number
 router = APIRouter(tags=["orders"])
 
 
-@router.post("/orders", response_model=CreateOrderResponse, status_code=201)
+@router.post(
+    "/orders",
+    response_model=CreateOrderResponse,
+    status_code=201,
+    summary="Crear orden",
+    description="Crea una nueva orden para una mesa con uno o mas items. Asigna ticket, rutea items a sectores y publica eventos SSE.",
+)
 def create_order(payload: CreateOrderRequest, db: Session = Depends(get_db)) -> CreateOrderResponse:
     normalized_table_code = normalize_table_code(payload.table_code)
     table = db.scalar(
@@ -123,7 +129,12 @@ def create_order(payload: CreateOrderRequest, db: Session = Depends(get_db)) -> 
     )
 
 
-@router.get("/orders/{order_id}", response_model=OrderDetailResponse)
+@router.get(
+    "/orders/{order_id}",
+    response_model=OrderDetailResponse,
+    summary="Consultar orden",
+    description="Devuelve detalle de una orden: items, estado por sector, mesa y ticket.",
+)
 def get_order(order_id: int, db: Session = Depends(get_db)) -> OrderDetailResponse:
     order = db.scalar(
         select(Order)

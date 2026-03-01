@@ -88,7 +88,12 @@ def _add_items_to_order(db: Session, *, store_id: int, order: Order, items: list
     return sectors_present
 
 
-@router.post("/table/session/open", response_model=OpenTableSessionResponse)
+@router.post(
+    "/table/session/open",
+    response_model=OpenTableSessionResponse,
+    summary="Abrir sesion de mesa",
+    description="Abre una nueva sesion o devuelve la existente si ya hay una abierta para la mesa. Idempotente.",
+)
 def open_table_session(payload: OpenTableSessionRequest, db: Session = Depends(get_db)) -> OpenTableSessionResponse:
     normalized_table_code = normalize_table_code(payload.table_code)
     table = db.scalar(
@@ -128,7 +133,12 @@ def open_table_session(payload: OpenTableSessionRequest, db: Session = Depends(g
     )
 
 
-@router.post("/table/session/{table_session_id}/join", response_model=JoinTableSessionResponse)
+@router.post(
+    "/table/session/{table_session_id}/join",
+    response_model=JoinTableSessionResponse,
+    summary="Unirse a sesion de mesa",
+    description="Registra un cliente en la sesion de mesa. Si ya existe, actualiza alias y last_seen. Publica evento SSE.",
+)
 def join_table_session(
     table_session_id: int,
     payload: JoinTableSessionRequest,
@@ -182,7 +192,12 @@ def join_table_session(
     )
 
 
-@router.get("/table/session/{table_session_id}/state", response_model=TableSessionStateResponse)
+@router.get(
+    "/table/session/{table_session_id}/state",
+    response_model=TableSessionStateResponse,
+    summary="Estado de sesion de mesa",
+    description="Devuelve estado actual de la sesion: mesa, clientes conectados y orden activa.",
+)
 def get_table_session_state(table_session_id: int, db: Session = Depends(get_db)) -> TableSessionStateResponse:
     table_session = db.scalar(select(TableSession).where(TableSession.id == table_session_id))
     if not table_session:
@@ -203,7 +218,12 @@ def get_table_session_state(table_session_id: int, db: Session = Depends(get_db)
     )
 
 
-@router.post("/table/session/{table_session_id}/feedback", response_model=TableSessionFeedbackResponse)
+@router.post(
+    "/table/session/{table_session_id}/feedback",
+    response_model=TableSessionFeedbackResponse,
+    summary="Enviar feedback de sesion",
+    description="El cliente envia rating (1-5) y comentario opcional despues del cierre de la sesion. Upsert por client_id.",
+)
 def submit_table_session_feedback(
     table_session_id: int,
     payload: TableSessionFeedbackRequest,
@@ -247,7 +267,13 @@ def submit_table_session_feedback(
     )
 
 
-@router.post("/orders/upsert-by-table", response_model=CreateOrderResponse, status_code=201)
+@router.post(
+    "/orders/upsert-by-table",
+    response_model=CreateOrderResponse,
+    status_code=201,
+    summary="Crear o agregar items a orden de mesa",
+    description="Si la mesa tiene orden activa, agrega items. Si no, crea una nueva. Idempotente por sesion de mesa.",
+)
 def upsert_order_by_table(payload: UpsertOrderByTableRequest, db: Session = Depends(get_db)) -> CreateOrderResponse:
     if not payload.items:
         raise HTTPException(status_code=422, detail="At least one item is required")

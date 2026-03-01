@@ -10,7 +10,12 @@ from app.schemas.auth import LoginResponse, SectorLoginRequest, StaffInfo
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
-@router.post("/sector-login", response_model=LoginResponse)
+@router.post(
+    "/sector-login",
+    response_model=LoginResponse,
+    summary="Login de staff por sector",
+    description="Autentica un empleado con store_id, username y PIN. Devuelve JWT con sector, store y staff_id.",
+)
 def sector_login(payload: SectorLoginRequest, db: Session = Depends(get_db)) -> LoginResponse:
     staff = db.scalar(
         select(StaffAccount).where(

@@ -32,7 +32,12 @@ def _build_equal_amounts(total: Decimal, parts_count: int) -> list[Decimal]:
     return amounts
 
 
-@router.get("/orders/{order_id}/split", response_model=BillSplitOut)
+@router.get(
+    "/orders/{order_id}/split",
+    response_model=BillSplitOut,
+    summary="Obtener division de cuenta",
+    description="Devuelve la division de cuenta actual de una orden con sus partes y estados de pago.",
+)
 def get_order_split(order_id: int, db: Session = Depends(get_db)) -> BillSplitOut:
     order = db.scalar(select(Order).where(Order.id == order_id))
     if not order:
@@ -43,7 +48,12 @@ def get_order_split(order_id: int, db: Session = Depends(get_db)) -> BillSplitOu
     return to_bill_split_out(db, bill_split)  # type: ignore[return-value]
 
 
-@router.post("/orders/{order_id}/split-equal", response_model=BillSplitOut)
+@router.post(
+    "/orders/{order_id}/split-equal",
+    response_model=BillSplitOut,
+    summary="Dividir cuenta en partes iguales",
+    description="Divide el total de la orden en N partes iguales. Si ya existe una division abierta, la devuelve (idempotente).",
+)
 def create_equal_split(
     order_id: int,
     payload: CreateEqualBillSplitRequest,
@@ -99,7 +109,12 @@ def create_equal_split(
     return to_bill_split_out(db, split)  # type: ignore[return-value]
 
 
-@router.post("/split-parts/{part_id}/report", response_model=BillSplitOut)
+@router.post(
+    "/split-parts/{part_id}/report",
+    response_model=BillSplitOut,
+    summary="Reportar pago de parte",
+    description="El cliente reporta que pago su parte. Cambia estado a REPORTED. Requiere confirmacion del staff.",
+)
 def report_part_payment(
     part_id: int,
     payload: ReportBillPartPaymentRequest,
@@ -140,7 +155,12 @@ def report_part_payment(
     return to_bill_split_out(db, split)  # type: ignore[return-value]
 
 
-@router.post("/split-parts/{part_id}/confirm", response_model=BillSplitOut)
+@router.post(
+    "/split-parts/{part_id}/confirm",
+    response_model=BillSplitOut,
+    summary="Confirmar pago de parte (admin)",
+    description="Staff ADMIN confirma el pago reportado. Si todas las partes estan confirmadas, cierra la division automaticamente.",
+)
 def confirm_part_payment(
     part_id: int,
     db: Session = Depends(get_db),

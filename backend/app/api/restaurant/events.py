@@ -13,7 +13,11 @@ def _sse_frame(*, event_id: int, event_name: str, payload: dict) -> str:
     return f"id: {event_id}\nevent: {event_name}\ndata: {json.dumps(payload)}\n\n"
 
 
-@router.get("/orders/{order_id}/stream")
+@router.get(
+    "/orders/{order_id}/stream",
+    summary="Stream SSE de eventos de orden",
+    description="Server-Sent Events en tiempo real para una orden. Usa `after` para reanudar desde un event_id.",
+)
 async def stream_order_events(order_id: int, request: Request, after: int | None = None) -> StreamingResponse:
     async def gen():
         cursor = after if after is not None else event_bus.latest_seq()
@@ -39,7 +43,11 @@ async def stream_order_events(order_id: int, request: Request, after: int | None
     return StreamingResponse(gen(), media_type="text/event-stream")
 
 
-@router.get("/items/stream")
+@router.get(
+    "/items/stream",
+    summary="Stream SSE de eventos de items",
+    description="Server-Sent Events de cambios de items. Filtrable por store_id y sector. WAITER recibe tambien DONE de KITCHEN/BAR.",
+)
 async def stream_item_events(
     store_id: int,
     request: Request,
@@ -76,7 +84,11 @@ async def stream_item_events(
     return StreamingResponse(gen(), media_type="text/event-stream")
 
 
-@router.get("/table-session/{table_session_id}/stream")
+@router.get(
+    "/table-session/{table_session_id}/stream",
+    summary="Stream SSE de sesion de mesa",
+    description="Server-Sent Events para una sesion de mesa: joins de clientes, cambios de estado, cierre.",
+)
 async def stream_table_session_events(
     table_session_id: int,
     request: Request,

@@ -9,7 +9,12 @@ from app.schemas.menu import CategoryOut, MenuResponse, ProductOut, VariantOut
 router = APIRouter(tags=["menu"])
 
 
-@router.get("/menu", response_model=MenuResponse)
+@router.get(
+    "/menu",
+    response_model=MenuResponse,
+    summary="Obtener menu completo",
+    description="Devuelve categorias activas, productos activos y sus variantes para una tienda. No requiere autenticacion.",
+)
 def get_menu(store_id: int, db: Session = Depends(get_db)) -> MenuResponse:
     store = db.scalar(select(Store).where(Store.id == store_id))
     if not store:

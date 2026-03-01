@@ -64,7 +64,12 @@ def _product_out(product: Product) -> ProductOut:
     )
 
 
-@router.get("/menu/categories", response_model=list[CategoryOut])
+@router.get(
+    "/menu/categories",
+    response_model=list[CategoryOut],
+    summary="Listar categorias del menu",
+    description="Devuelve todas las categorias del menu de la tienda del staff autenticado, ordenadas por sort_order.",
+)
 def list_admin_menu_categories(
     db: Session = Depends(get_db), current_staff: StaffAccount = Depends(get_current_staff)
 ) -> list[CategoryOut]:
@@ -82,7 +87,12 @@ def list_admin_menu_categories(
     ]
 
 
-@router.get("/menu/products", response_model=list[ProductOut])
+@router.get(
+    "/menu/products",
+    response_model=list[ProductOut],
+    summary="Listar productos del menu",
+    description="Devuelve todos los productos con sus variantes para la tienda del staff autenticado.",
+)
 def list_admin_menu_products(
     db: Session = Depends(get_db), current_staff: StaffAccount = Depends(get_current_staff)
 ) -> list[ProductOut]:
@@ -98,7 +108,13 @@ def list_admin_menu_products(
     return [_product_out(product) for product in products]
 
 
-@router.post("/menu/products", response_model=ProductOut, status_code=201)
+@router.post(
+    "/menu/products",
+    response_model=ProductOut,
+    status_code=201,
+    summary="Crear producto",
+    description="Crea un nuevo producto en el menu. Requiere nombre, precio, sector de preparacion y opcionalmente categoria e imagen.",
+)
 def create_admin_product(
     payload: ProductCreateIn,
     db: Session = Depends(get_db),
@@ -135,7 +151,12 @@ def create_admin_product(
     return _product_out(product)
 
 
-@router.patch("/menu/products/{product_id}", response_model=ProductOut)
+@router.patch(
+    "/menu/products/{product_id}",
+    response_model=ProductOut,
+    summary="Actualizar producto",
+    description="Actualiza campos de un producto existente. Solo se modifican los campos enviados (patch parcial).",
+)
 def update_admin_product(
     product_id: int,
     payload: ProductUpdateIn,
@@ -179,7 +200,12 @@ def update_admin_product(
     return _product_out(product)
 
 
-@router.post("/menu/images", response_model=ImageUploadOut)
+@router.post(
+    "/menu/images",
+    response_model=ImageUploadOut,
+    summary="Subir imagen del menu",
+    description="Sube una imagen a Cloudflare R2 y devuelve la URL publica. Usar para productos y categorias.",
+)
 def upload_menu_image(
     file: UploadFile = File(...),
     current_staff: StaffAccount = Depends(get_current_staff),
@@ -189,7 +215,12 @@ def upload_menu_image(
     return ImageUploadOut(image_url=image_url)
 
 
-@router.patch("/menu/categories/{category_id}/image", response_model=ImageUrlPatchOut)
+@router.patch(
+    "/menu/categories/{category_id}/image",
+    response_model=ImageUrlPatchOut,
+    summary="Actualizar imagen de categoria",
+    description="Asigna o reemplaza la URL de imagen de una categoria del menu.",
+)
 def patch_category_image_url(
     category_id: int,
     payload: ImageUrlPatchIn,
@@ -210,7 +241,12 @@ def patch_category_image_url(
     return ImageUrlPatchOut(id=category.id, image_url=category.image_url)
 
 
-@router.patch("/menu/products/{product_id}/image", response_model=ImageUrlPatchOut)
+@router.patch(
+    "/menu/products/{product_id}/image",
+    response_model=ImageUrlPatchOut,
+    summary="Actualizar imagen de producto",
+    description="Asigna o reemplaza la URL de imagen de un producto del menu.",
+)
 def patch_product_image_url(
     product_id: int,
     payload: ImageUrlPatchIn,
@@ -229,7 +265,12 @@ def patch_product_image_url(
     return ImageUrlPatchOut(id=product.id, image_url=product.image_url)
 
 
-@router.get("/orders", response_model=AdminOrdersResponse)
+@router.get(
+    "/orders",
+    response_model=AdminOrdersResponse,
+    summary="Listar ordenes (admin)",
+    description="Lista paginada de ordenes de la tienda. Filtrable por status_aggregated. Incluye totales e items por sector.",
+)
 def list_admin_orders(
     store_id: int,
     status: str | None = None,
@@ -275,7 +316,12 @@ def list_admin_orders(
     )
 
 
-@router.get("/orders/{order_id}/items", response_model=AdminOrderItemsDetailResponse)
+@router.get(
+    "/orders/{order_id}/items",
+    response_model=AdminOrderItemsDetailResponse,
+    summary="Detalle de items de una orden (admin)",
+    description="Devuelve items, eventos de estado, demoras por sector y division de cuenta de una orden.",
+)
 def get_admin_order_items_detail(
     order_id: int,
     db: Session = Depends(get_db),
