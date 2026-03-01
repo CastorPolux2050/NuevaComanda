@@ -1,0 +1,11 @@
+{
+  "name": "nueva-comanda",
+  "private": true,
+  "workspaces": ["front-client", "front-staff"],
+  "scripts": {
+    "dev:client": "npm --prefix front-client run dev -- -H 0.0.0.0 -p 5173",
+    "dev:staff": "npm --prefix front-staff run dev -- -H 0.0.0.0 -p 5174",
+    "build:client": "npm --prefix front-client run build",
+    "build:staff": "npm --prefix front-staff run build"
+  }
+}
